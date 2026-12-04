@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grandmaster's Parlor — Chess vs NPC</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-realm="parlor">
+  <!-- Ambient Realm Stage Spotlights (active in Music Festival realm) -->
+  <div class="stage-lights" aria-hidden="true">
+    <div class="spotlight beam-left"></div>
+    <div class="spotlight beam-center"></div>
+    <div class="spotlight beam-right"></div>
+    <div class="stage-crowd-glow"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest" id="brand-crest" aria-hidden="true">♞</div>
+        <div>
+          <h1 id="brand-title">Grandmaster's Parlor</h1>
+          <p class="subtitle" id="brand-subtitle">Classic Chess against AI Personalities</p>
+        </div>
+      </div>
+
+      <div class="realm-switcher" id="realm-switcher" role="radiogroup" aria-label="Choose realm"></div>
+
+      <div class="topbar-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="Toggle sound effects" aria-label="Toggle sound">
+          <span id="sound-icon">🔊</span>
+          <span class="btn-label">Sound</span>
+        </button>
+        <button id="btn-flip" class="icon-btn" type="button" title="Flip board (F)">
+          <span>⇅</span>
+          <span class="btn-label">Flip</span>
+        </button>
+        <button id="btn-new-top" class="primary-btn" type="button" title="Start a new game (N)">
+          New Game
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left / Center: Board Stage -->
+      <section class="board-column" aria-label="Chessboard">
+        <!-- Top Player Bar -->
+        <div class="player-strip" id="top-strip">
+          <div class="strip-identity">
+            <div class="strip-avatar" id="top-avatar"></div>
+            <div>
+              <div class="strip-name-row">
+                <span class="strip-name" id="top-name">Elena</span>
+                <span class="strip-badge" id="top-badge">1450</span>
+                <span class="turn-pill" id="top-turn" hidden>Turn</span>
+              </div>
+              <div class="captured-row" id="top-captured"></div>
+            </div>
+          </div>
+          <div class="strip-meta">
+            <span class="mat-adv" id="top-mat"></span>
+          </div>
+        </div>
+
+        <!-- Chessboard Frame -->
+        <div class="board-frame">
+          <div class="eval-rail" title="Position evaluation">
+            <div class="eval-fill" id="eval-fill" style="height: 50%"></div>
+          </div>
+
+          <div class="board-stage" id="board-stage">
+            <div id="board" class="chessboard" role="grid" aria-label="8 by 8 chess board"></div>
+            <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+            <!-- Promotion Picker Modal -->
+            <div id="promo-overlay" class="board-overlay" hidden>
+              <div class="overlay-card promo-card" role="dialog" aria-label="Choose promotion piece">
+                <h3>Promote Pawn</h3>
+                <div class="promo-choices" id="promo-choices"></div>
+                <button id="btn-promo-cancel" class="ghost-btn small" type="button">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Game Over Modal -->
+            <div id="gameover-overlay" class="board-overlay" hidden>
+              <div class="overlay-card gameover-card" role="dialog" aria-label="Game over">
+                <div class="gameover-badge" id="gameover-badge">Checkmate</div>
+                <h2 id="gameover-title">You Win!</h2>
+                <p id="gameover-quote" class="gameover-quote"></p>
+                <div class="gameover-actions">
+                  <button id="btn-rematch" class="primary-btn" type="button">Play Again</button>
+                  <button id="btn-review" class="ghost-btn" type="button">Inspect Board</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Player Bar -->
+        <div class="player-strip" id="bottom-strip">
+          <div class="strip-identity">
+            <div class="strip-avatar" id="bottom-avatar"></div>
+            <div>
+              <div class="strip-name-row">
+                <span class="strip-name" id="bottom-name">You</span>
+                <span class="strip-badge" id="bottom-badge">White</span>
+                <span class="turn-pill" id="bottom-turn" hidden>Your Move</span>
+              </div>
+              <div class="captured-row" id="bottom-captured"></div>
+            </div>
+          </div>
+          <div class="strip-meta">
+            <span class="mat-adv" id="bottom-mat"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: NPC, Controls, Moves -->
+      <aside class="sidebar">
+        <!-- NPC Opponent & Dialogue -->
+        <section class="panel npc-panel" aria-label="NPC Opponent">
+          <div class="panel-header">
+            <h2>NPC Opponent</h2>
+            <span class="status-chip" id="status-chip">Your Turn</span>
+          </div>
+
+          <div class="npc-selector" id="npc-selector" role="radiogroup" aria-label="Select NPC difficulty"></div>
+
+          <div class="npc-dialogue-box">
+            <div class="npc-portrait" id="npc-portrait"></div>
+            <div class="npc-speech-wrap">
+              <div class="npc-speech-header">
+                <strong id="npc-active-name">Elena</strong>
+                <span id="npc-active-title">Club Tactician</span>
+              </div>
+              <p class="npc-speech" id="npc-speech">Welcome to the board!</p>
+              <div class="thinking-dots" id="thinking-dots" hidden>
+                <span></span><span></span><span></span>
+                <em id="thinking-label">Thinking...</em>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Controls Panel -->
+        <section class="panel controls-panel" aria-label="Game controls">
+          <div class="side-picker">
+            <span class="control-label">Play as</span>
+            <div class="segmented" role="group" aria-label="Choose side">
+              <button class="seg-btn active" data-side="w" type="button">♔ White</button>
+              <button class="seg-btn" data-side="random" type="button">🎲 Random</button>
+              <button class="seg-btn" data-side="b" type="button">♚ Black</button>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button id="btn-undo" class="action-btn" type="button" title="Undo last turn (Z)">
+              <span>↩</span> Undo
+            </button>
+            <button id="btn-hint" class="action-btn" type="button" title="Highlight suggested move (H)">
+              <span>💡</span> Hint
+            </button>
+            <button id="btn-resign" class="action-btn danger" type="button" title="Resign current game">
+              <span>🏳</span> Resign
+            </button>
+            <button id="btn-copy-pgn" class="action-btn" type="button" title="Copy PGN notation">
+              <span>📋</span> Copy PGN
+            </button>
+          </div>
+        </section>
+
+        <!-- Move History Panel -->
+        <section class="panel history-panel" aria-label="Move history">
+          <div class="panel-header">
+            <h2>Move Log</h2>
+            <span class="move-count" id="move-count">0 moves</span>
+          </div>
+          <div class="move-list" id="move-list">
+            <div class="empty-history">Make the opening move to begin.</div>
+          </div>
+          <div class="shortcuts-hint">
+            Keys: <kbd>Z</kbd> Undo · <kbd>H</kbd> Hint · <kbd>F</kbd> Flip · <kbd>N</kbd> New
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Dragging Ghost Piece -->
+  <div id="drag-ghost" class="drag-ghost" hidden></div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/pieces.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/realms.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

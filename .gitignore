@@ -1,0 +1,4 @@
+# Local agent context (keep private from public repo)
+AGENTS.md
+.DS_Store
+Thumbs.db
